@@ -1,26 +1,178 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * World: the squared school notebook (дөрвөлжин дэвтэр).
+ * Paper ground under a 20px graph grid, white sheets with a red margin rule,
+ * school-blue ink, red-pen marks for the teacher. Crest colours carry state.
+ */
+@theme {
+  --color-school: #0052a5;
+  --color-school-dark: #003b7a;
+  --color-school-tint: #e8f0fa;
+  --color-ink: #14213d;
+  --color-ink-soft: #4a5872;
+  --color-paper: #f6f9ff;
+  --color-grid: #dfe8f6;
+  --color-line: #c9d6ea;
+  --color-margin: #e5484d;
+  --color-pen: #c8202e;
+  --color-crest-red: #e11d48;
+  --color-crest-yellow: #facc15;
+  --color-crest-green: #16a34a;
+  --color-ok: #dcf5e3;
+  --color-ok-ink: #14532d;
+  --color-half: #fdf2c4;
+  --color-half-ink: #713f12;
+  --color-bad: #fde1e4;
+  --color-bad-ink: #881337;
+  --font-sans: var(--font-golos), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+  --shadow-sheet: 0 1px 2px rgb(20 33 61 / 0.05), 0 10px 28px -16px rgb(20 33 61 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(20 33 61 / 0.06), 0 16px 36px -18px rgb(20 33 61 / 0.28);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Graph paper: the notebook's 5 mm squares at 20px. */
+.graph {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: -1px -1px;
+}
+
+/* A notebook sheet: white page lifted off the graph ground. */
+.sheet {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sheet);
+}
+
+/* The red margin rule. --margin sets where it falls inside the sheet. */
+.margin-rule {
+  position: relative;
+}
+.margin-rule::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin, 72px);
+  width: 2px;
+  background: var(--color-margin);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Browser surfaces carry the design too. */
+::selection {
+  background: #cfe0f7;
+  color: var(--color-ink);
+}
+input,
+textarea {
+  caret-color: var(--color-school);
+}
+a {
+  text-underline-offset: 3px;
+}
+table {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--color-school);
+  outline-offset: 2px;
+}
+button:not(:disabled),
+[role="button"],
+label[for],
+select {
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 9999px;
+  border: 2px solid var(--color-paper);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9fb2cf;
+}
+
+/* One authored moment: a sheet settles onto the page when a view opens. */
+@keyframes sheet-in {
+  from {
+    opacity: 0.001;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sheet-in {
+  /* backwards, not both: a filled transform would trap fixed-position dialogs inside the sheet */
+  animation: sheet-in 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt;
+  }
+  .graph {
+    background-image: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .sheet,
+  .print-container {
+    box-shadow: none !important;
+    border: none !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  th,
+  td {
+    border: 1px solid #334155 !important;
+    padding: 4px 6px !important;
+    font-size: 8.5pt !important;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
 }
