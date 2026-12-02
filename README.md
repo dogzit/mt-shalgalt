@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# МТ шалгалт ба үнэлгээ — 3-р сургууль
 
-## Getting Started
+Next.js 16 апп. Хоёр HTML файлыг нэгтгэсэн:
 
-First, run the development server:
+- `index_zasvarlasan-v2_4.html` — сурагчийн шалгалт (6–12-р анги, улирал, А/Б вариант, 5 төрлийн даалгавар, таймер) ба багшийн самбар
+- `3 (4).html` — багшийн «Асуулт бүрийн нэгдсэн матриц»
+
+Өгөгдөл Neon Postgres-д хадгалагдана (`mt_` угтвартай хүснэгтүүд). Эхний хүсэлтээр хүснэгтүүд үүсч, анхны 77 асуулт сан руу ордог.
+
+## Ажиллуулах
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm test         # дүгнэлт, матриц, нөхөх хариултын тест
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` (git-д орохгүй):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Нэр | Тайлбар |
+| --- | --- |
+| `DATABASE_URL` | Neon холболтын мөр |
+| `TEACHER_PIN` | Багшийн анхны нууц үг (Тохиргоо хэсгээс солиход өгөгдлийн санд хадгалагдана) |
+| `AUTH_SECRET` | Нэвтрэлтийн күүки гарын үсэглэх нууц (32+ тэмдэгт) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Бүтэц
 
-## Learn More
+- `app/page.tsx` — сурагчийн хэсэг; `app/teacher/page.tsx` — багшийн самбар
+- `app/api/public/*` — шалгалтын жагсаалт, асуулт (хариултгүй), илгээх (серверт дүгнэнэ)
+- `app/api/teacher/*` — багшийн өгөгдөл, асуулт, шалгалт, дүн, тохиргоо (нэвтрэх шаардлагатай)
+- `lib/grading.ts` — дүгнэлт; `lib/fill-match.ts` — нөхөх хариултын уян хатан шалгалт
+- `lib/matrix.ts` — асуулт бүрийн матриц
+- `lib/server/*` — өгөгдлийн сан, нэвтрэлт
 
-To learn more about Next.js, take a look at the following resources:
+## Vercel-д байршуулах
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+vercel link
+vercel env add DATABASE_URL production
+vercel env add TEACHER_PIN production
+vercel env add AUTH_SECRET production
+vercel deploy --prod
+```
+# mt-shalgalt
